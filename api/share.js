@@ -29,10 +29,6 @@ function esc(v) {
 
 const TITLES = {
   bd:  n => n ? `🎂 ${n}-এর জন্য একটা Birthday Film!` : 'Happy Birthday ♥ — a little film',
-  an:  n => n ? `💍 ${n}-এর জন্য একটা Anniversary Film!` : 'Happy Anniversary ♥ — a little film',
-  eid: n => n ? `🌙 ${n}-এর জন্য একটা Eid Film!` : 'Eid Mubarak ♥ — a little film',
-  ny:  n => n ? `🎆 ${n}-এর জন্য একটা New Year Film!` : 'Happy New Year ♥ — a little film',
-  vl:  n => n ? `💝 ${n}-এর জন্য একটা Valentine Film!` : "Happy Valentine's ♥ — a little film",
 };
 
 export default function handler(req, res) {
@@ -45,8 +41,7 @@ export default function handler(req, res) {
     const bytes = Buffer.from(z.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
     const o = JSON.parse(unpack(bytes));
     const name = String(o.to || '').slice(0, 60);
-    const occ = TITLES[o.occ] ? o.occ : 'bd';
-    const title = TITLES[occ](name);
+    const title = TITLES.bd(name);
     const desc = name
       ? `${name}, তোমার জন্য একটা ছোট্ট film অপেক্ষা করছে — খুলে দেখো! 🎬✨`
       : 'একটা ছোট্ট cinematic film — খুলে দেখো! 🎬✨';

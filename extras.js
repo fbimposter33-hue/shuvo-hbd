@@ -89,10 +89,8 @@ export function initExtras(ctx){
   const fromWho = () => (ctx.getFrom() || '').trim();
   const song    = () => safeUrl((ctx.getSong() || '').trim());
   const waNum   = () => (ctx.getWa ? String(ctx.getWa() || '').replace(/\D/g, '') : '');
-  const occCode = () => (ctx.getOcc ? String(ctx.getOcc() || 'bd') : 'bd');
   const picUrls = () => (ctx.getPics ? (ctx.getPics() || []).map(u => safeUrl(String(u || '').trim())).filter(Boolean).slice(0, 3) : []);
-  const OCC_HERO = { bd:'শুভ জন্মদিন', an:'শুভ বার্ষিকী', eid:'ঈদ মোবারক', ny:'শুভ নববর্ষ', vl:'শুভ ভালোবাসা দিবস' };
-  const occHero = () => OCC_HERO[occCode()] || OCC_HERO.bd;
+  const occHero = () => 'শুভ জন্মদিন';
   // birth date: the dedicated field first, else the (older) single date field
   const birth   = () => parseDate(ctx.getDob ? ctx.getDob() : '') || parseDate(ctx.getDate());
 

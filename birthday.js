@@ -69,27 +69,12 @@ const urlDob   = params.get('dob')  || '';
 const urlStyle = params.get('style') || '';
 const cleanAlbum = (v)=> (v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 const urlAlbum = cleanAlbum(params.get('album'));
-const urlOcc   = params.get('occ') || '';
 const urlWa    = (params.get('wa') || '').replace(/\D/g, '');
 const urlPics  = params.get('pics') || '';
-let shareOcc  = ['an','eid','ny','vl'].includes(urlOcc) ? urlOcc : 'bd';
 let shareWa   = urlWa.length >= 8 ? urlWa : '';
 let sharePics = urlPics ? urlPics.split('|').map(u => u.trim()).filter(u => /^https?:\/\//i.test(u)).slice(0, 3) : [];
 
-/* Occasion overrides: headline / hero / eyebrow / share text per occasion + language.
-   'bd' (birthday) keeps the original I18N text. */
-const OCC = {
-  an:  { bn: { line1:'শুভ', line2:'বার্ষিকী', hero:n=>`শুভ বার্ষিকী, ${n}!`, eyebrow:n=>`তোমাদের জন্য ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`💍 ${n}-এর জন্য একটা বিশেষ Anniversary Film! 🌸\n${l}` },
-         en: { line1:'Happy', line2:'Anniversary', hero:n=>`Happy Anniversary, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`💍 A special anniversary film for ${n}! 🌸\n${l}` } },
-  eid: { bn: { line1:'ঈদ', line2:'মোবারক', hero:n=>`ঈদ মোবারক, ${n}!`, eyebrow:n=>`তোমার জন্য ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`🌙 ${n}-এর জন্য একটা বিশেষ Eid Film! ✨\n${l}` },
-         en: { line1:'Eid', line2:'Mubarak', hero:n=>`Eid Mubarak, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`🌙 A special Eid film for ${n}! ✨\n${l}` } },
-  ny:  { bn: { line1:'শুভ', line2:'নববর্ষ', hero:n=>`শুভ নববর্ষ, ${n}!`, eyebrow:n=>`নতুন বছরের ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`🎆 ${n}-এর জন্য একটা বিশেষ New Year Film! ✨\n${l}` },
-         en: { line1:'Happy', line2:'New Year', hero:n=>`Happy New Year, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`🎆 A special New Year film for ${n}! ✨\n${l}` } },
-  vl:  { bn: { line1:'ভালোবাসা', line2:'দিবস', hero:n=>`শুভ ভালোবাসা দিবস, ${n}!`, eyebrow:n=>`তোমার জন্য ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`💝 ${n}-এর জন্য একটা বিশেষ Valentine Film! 🌸\n${l}` },
-         en: { line1:'Happy', line2:"Valentine's", hero:n=>`Happy Valentine's Day, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`💝 A special Valentine film for ${n}! 🌸\n${l}` } },
-};
-const occT = ()=> (OCC[shareOcc] && OCC[shareOcc][lang]) || null;
-const shareText = (n, l)=>{ const o = occT(); return o ? o.share(n, l) : shareText(n, l); };
+const shareText = (n, l)=> I18N[lang].share(n, l);
 let filmStyle  = (urlStyle === 'stars' || urlStyle === 'flowers') ? urlStyle : 'hearts';
 const isoDate  = (v)=> /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
 const isViewer = !!urlName;   // true = received a link, skip setup
@@ -205,7 +190,6 @@ function shareParams(name, date, theme, secret, from, lock){
   if(shareDob)  p.set('dob', shareDob);
   if(filmStyle !== 'hearts') p.set('style', filmStyle);
   if(shareAlbum) p.set('album', shareAlbum);
-  if(shareOcc !== 'bd') p.set('occ', shareOcc);
   if(shareWa) p.set('wa', shareWa);
   if(sharePics.length) p.set('pics', sharePics.join('|'));
   return p;
@@ -249,17 +233,16 @@ function applyFilmText(){
   const d = I18N[lang];
   const fromVal = urlFrom || (document.getElementById('fromInput')?.value || '').trim();
   const set = (id, txt)=>{ const el = document.getElementById(id); if(el) el.textContent = txt; };
-  const oT = occT();
-  set('eyebrow',   oT ? oT.eyebrow(userName) : d.eyebrow(userName));
+  set('eyebrow',   d.eyebrow(userName));
   set('hint',      d.hint);
   set('kEyebrow',  d.kEyebrow);
   set('kSub',      d.kSub(userName));
   set('wEyebrow',  d.wEyebrow);
-  set('wHero',     oT ? oT.hero(userName) : d.wHero(userName));
+  set('wHero',     d.wHero(userName));
   set('wSub',      d.wSub(fromVal));
   set('replayLabel', d.replay);
-  set('wLine1',    oT ? oT.line1 : d.line1);
-  set('wLine2',    oT ? oT.line2 : d.line2);
+  set('wLine1',    d.line1);
+  set('wLine2',    d.line2);
   line1Chars = splitWord(document.getElementById('wLine1'));
   line2Chars = splitWord(document.getElementById('wLine2'));
   kChars = [...line1Chars, ...line2Chars];
@@ -419,69 +402,6 @@ document.querySelectorAll('#styleRow .style-btn').forEach(btn=>{
     setupChanged();
   });
 });
-/* occasion chips */
-document.querySelectorAll('#occRow .occ-btn').forEach(btn=>{
-  btn.classList.toggle('active', btn.dataset.occ === shareOcc);
-  btn.addEventListener('click', ()=>{
-    shareOcc = btn.dataset.occ || 'bd';
-    document.querySelectorAll('#occRow .occ-btn').forEach(b=> b.classList.toggle('active', b === btn));
-    // if the box still holds an untouched ready-made message, swap it to the new occasion
-    const ta2 = document.getElementById('secretInput');
-    if(ta2 && lastTplRel && ta2.value === lastTpl){
-      const nm2 = nameInput.value.trim();
-      ta2.value = tplTextFor(lastTplRel).replace('{n}', nm2 ? ' ' + nm2 : '').slice(0, ta2.maxLength > 0 ? ta2.maxLength : 500);
-      lastTpl = ta2.value;
-      ta2.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    setupChanged();
-  });
-});
-
-/* Ready-made messages for the non-birthday occasions. '_' is the generic text;
-   mom/dad get their own. Birthday keeps the per-relation TEMPLATES below. */
-const OCC_TPL = {
-  an: {
-    bn: { _: 'শুভ বার্ষিকী{n}! 💍 একসাথে কাটানো প্রতিটা বছর হোক আগের চেয়ে সুন্দর। ভালোবাসা আর হাসিতে ভরে থাকুক তোমাদের প্রতিটা দিন!',
-          mom: 'শুভ বার্ষিকী, মা! 💛 তোমাদের ভালোবাসাই আমাদের পরিবারের ভিত্তি। আরও অনেক বছর এভাবেই একসাথে থেকো, সুস্থ আর হাসিখুশি থেকো।',
-          dad: 'শুভ বার্ষিকী, বাবা! 🧡 তোমাদের একসাথে পথচলাই আমাদের সবচেয়ে বড় শিক্ষা। আরও অনেক বছর সুস্থভাবে একসাথে থেকো।' },
-    en: { _: 'Happy Anniversary{n}! 💍 May every year together be more beautiful than the last. Wishing you both days full of love and laughter!',
-          mom: 'Happy Anniversary, Mom! 💛 Your love is the foundation of our family. May you have many more healthy, happy years together.',
-          dad: 'Happy Anniversary, Dad! 🧡 Your journey together is our greatest lesson. Wishing you many more healthy years side by side.' },
-  },
-  eid: {
-    bn: { _: 'ঈদ মোবারক{n}! 🌙 তোমার জীবন ভরে উঠুক শান্তি, সুখ আর হাসিতে। পরিবারের সবাইকে নিয়ে দারুণ কাটুক এই ঈদ!',
-          mom: 'ঈদ মোবারক, মা! 🌙 তোমার দোয়া আর হাতের রান্না ছাড়া ঈদ অসম্পূর্ণ। সবসময় সুস্থ থেকো, হাসিখুশি থেকো।',
-          dad: 'ঈদ মোবারক, বাবা! 🌙 তোমার জন্যই আমাদের ঈদ এত সুন্দর হয়। সবসময় সুস্থ থেকো, আমাদের মাথার ওপর ছায়া হয়ে থেকো।' },
-    en: { _: 'Eid Mubarak{n}! 🌙 May your life be filled with peace, happiness and laughter. Have a wonderful Eid with everyone you love!',
-          mom: 'Eid Mubarak, Mom! 🌙 Eid is incomplete without your prayers and your cooking. Stay healthy and happy, always.',
-          dad: 'Eid Mubarak, Dad! 🌙 You are the reason our Eid feels so special. Stay well, and keep being the shade over our heads.' },
-  },
-  ny: {
-    bn: { _: 'শুভ নববর্ষ{n}! 🎆 নতুন বছর তোমার জীবনে আনুক সাফল্য, সুখ আর সুস্থতা। পুরনো সব কষ্ট পেছনে ফেলে নতুন স্বপ্ন নিয়ে এগিয়ে যাও!',
-          mom: 'শুভ নববর্ষ, মা! 🎆 নতুন বছরে তুমি সুস্থ থেকো, হাসিখুশি থেকো — তোমার দোয়াই আমার সবচেয়ে বড় সম্পদ।',
-          dad: 'শুভ নববর্ষ, বাবা! 🎆 নতুন বছর তোমার জন্য আনুক সুস্থতা আর শান্তি। তোমার কষ্টের ফল যেন আমরা আরও ভালোভাবে দিতে পারি।' },
-    en: { _: 'Happy New Year{n}! 🎆 May the new year bring you success, happiness and good health. Leave every sorrow behind and chase new dreams!',
-          mom: 'Happy New Year, Mom! 🎆 May you stay healthy and happy this year — your prayers are my greatest treasure.',
-          dad: 'Happy New Year, Dad! 🎆 May this year bring you health and peace. I hope we can repay your hard work a little more.' },
-  },
-  vl: {
-    bn: { _: 'শুভ ভালোবাসা দিবস{n}! 💝 তুমি পাশে থাকলেই প্রতিটা দিন বিশেষ হয়ে যায়। আজ শুধু একটা কথাই বলতে চাই — ভালোবাসি, আজীবন।',
-          mom: 'শুভ ভালোবাসা দিবস, মা! 💝 পৃথিবীর সব ভালোবাসা এক করলেও তোমার ভালোবাসার সমান হবে না। অনেক ভালোবাসি তোমাকে!',
-          dad: 'শুভ ভালোবাসা দিবস, বাবা! 💝 মুখে কম বললেও তোমার ভালোবাসা আমরা প্রতিদিন অনুভব করি। অনেক ভালোবাসি তোমাকে!' },
-    en: { _: "Happy Valentine's Day{n}! 💝 With you beside me, every day feels special. Today I just want to say — I love you, always.",
-          mom: "Happy Valentine's Day, Mom! 💝 All the love in the world together could never equal yours. I love you so much!",
-          dad: "Happy Valentine's Day, Dad! 💝 You may say it less, but we feel your love every single day. I love you so much!" },
-  },
-};
-function tplTextFor(rel){
-  if(shareOcc !== 'bd'){
-    const o = OCC_TPL[shareOcc] && OCC_TPL[shareOcc][lang];
-    if(o) return o[rel] || o._ || '';
-  }
-  const t = TEMPLATES[rel];
-  return t ? (lang === 'en' ? t.en : t.bn) : '';
-}
-let lastTplRel = '';
 
 const TEMPLATES = {
   friend:  { theme:'blue',   bn:'শুভ জন্মদিন{n}! 🎉 তুমি আমার জীবনের সেরা বন্ধুদের একজন। তোমার হাসিটা যেন কখনো না থামে। আজকের দিনটা তোমার মতোই দারুণ হোক! 🎂',
@@ -505,8 +425,7 @@ document.querySelectorAll('.tpl-btn').forEach(btn=>{
     if(ta.value.trim() && ta.value !== lastTpl &&
        !confirm(lang === 'en' ? 'Replace what you wrote?' : 'আগের লেখা বদলে যাবে। ঠিক আছে?')) return;
     const nm = nameInput.value.trim();
-    lastTplRel = btn.dataset.tpl;
-    const text = tplTextFor(lastTplRel).replace('{n}', nm ? ' ' + nm : '');
+    const text = (lang === 'en' ? t.en : t.bn).replace('{n}', nm ? ' ' + nm : '');
     ta.value = text.slice(0, ta.maxLength > 0 ? ta.maxLength : 500);
     lastTpl = ta.value;
     ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1912,7 +1831,6 @@ const extras = initExtras({
   getSong:    () => shareSong,
   getAlbum:   () => shareAlbum,
   getWa:      () => shareWa,
-  getOcc:     () => shareOcc,
   getPics:    () => sharePics,
   chime:      playChime,
   piano:      playPiano,
