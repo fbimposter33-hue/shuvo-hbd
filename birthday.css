@@ -655,6 +655,8 @@ body{
 .music-btn[hidden]{ display:none; }
 
 /* --- LINK PREVIEW BOX ------------------------------------- */
+.link-qr{ text-align:center; margin-top:12px; }
+.link-qr img{ border-radius:14px; background:#fff; padding:6px; box-shadow:0 6px 18px rgba(46,27,51,.18); }
 .link-box{
   background:rgba(255,240,245,.85);
   border:1px solid rgba(200,100,130,.2);

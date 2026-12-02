@@ -69,6 +69,27 @@ const urlDob   = params.get('dob')  || '';
 const urlStyle = params.get('style') || '';
 const cleanAlbum = (v)=> (v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 const urlAlbum = cleanAlbum(params.get('album'));
+const urlOcc   = params.get('occ') || '';
+const urlWa    = (params.get('wa') || '').replace(/\D/g, '');
+const urlPics  = params.get('pics') || '';
+let shareOcc  = ['an','eid','ny','vl'].includes(urlOcc) ? urlOcc : 'bd';
+let shareWa   = urlWa.length >= 8 ? urlWa : '';
+let sharePics = urlPics ? urlPics.split('|').map(u => u.trim()).filter(u => /^https?:\/\//i.test(u)).slice(0, 3) : [];
+
+/* Occasion overrides: headline / hero / eyebrow / share text per occasion + language.
+   'bd' (birthday) keeps the original I18N text. */
+const OCC = {
+  an:  { bn: { line1:'শুভ', line2:'বার্ষিকী', hero:n=>`শুভ বার্ষিকী, ${n}!`, eyebrow:n=>`তোমাদের জন্য ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`💍 ${n}-এর জন্য একটা বিশেষ Anniversary Film! 🌸\n${l}` },
+         en: { line1:'Happy', line2:'Anniversary', hero:n=>`Happy Anniversary, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`💍 A special anniversary film for ${n}! 🌸\n${l}` } },
+  eid: { bn: { line1:'ঈদ', line2:'মোবারক', hero:n=>`ঈদ মোবারক, ${n}!`, eyebrow:n=>`তোমার জন্য ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`🌙 ${n}-এর জন্য একটা বিশেষ Eid Film! ✨\n${l}` },
+         en: { line1:'Eid', line2:'Mubarak', hero:n=>`Eid Mubarak, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`🌙 A special Eid film for ${n}! ✨\n${l}` } },
+  ny:  { bn: { line1:'শুভ', line2:'নববর্ষ', hero:n=>`শুভ নববর্ষ, ${n}!`, eyebrow:n=>`নতুন বছরের ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`🎆 ${n}-এর জন্য একটা বিশেষ New Year Film! ✨\n${l}` },
+         en: { line1:'Happy', line2:'New Year', hero:n=>`Happy New Year, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`🎆 A special New Year film for ${n}! ✨\n${l}` } },
+  vl:  { bn: { line1:'ভালোবাসা', line2:'দিবস', hero:n=>`শুভ ভালোবাসা দিবস, ${n}!`, eyebrow:n=>`তোমার জন্য ছোট্ট একটা উপহার, ${n}`, share:(n,l)=>`💝 ${n}-এর জন্য একটা বিশেষ Valentine Film! 🌸\n${l}` },
+         en: { line1:'Happy', line2:"Valentine's", hero:n=>`Happy Valentine's Day, ${n}!`, eyebrow:n=>`a little something, for ${n}`, share:(n,l)=>`💝 A special Valentine film for ${n}! 🌸\n${l}` } },
+};
+const occT = ()=> (OCC[shareOcc] && OCC[shareOcc][lang]) || null;
+const shareText = (n, l)=>{ const o = occT(); return o ? o.share(n, l) : shareText(n, l); };
 let filmStyle  = (urlStyle === 'stars' || urlStyle === 'flowers') ? urlStyle : 'hearts';
 const isoDate  = (v)=> /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
 const isViewer = !!urlName;   // true = received a link, skip setup
@@ -171,8 +192,7 @@ let shareSong   = /^https?:\/\//i.test(urlSong) ? urlSong : '';
 let shareDob    = isoDate(urlDob);
 let shareAlbum  = urlAlbum;
 
-function buildShareURL(name, date, theme, secret, from, lock){
-  const base = location.origin + location.pathname;
+function shareParams(name, date, theme, secret, from, lock){
   const p = new URLSearchParams();
   p.set('to', name);
   if(date)   p.set('date', date);
@@ -185,10 +205,26 @@ function buildShareURL(name, date, theme, secret, from, lock){
   if(shareDob)  p.set('dob', shareDob);
   if(filmStyle !== 'hearts') p.set('style', filmStyle);
   if(shareAlbum) p.set('album', shareAlbum);
+  if(shareOcc !== 'bd') p.set('occ', shareOcc);
+  if(shareWa) p.set('wa', shareWa);
+  if(sharePics.length) p.set('pics', sharePics.join('|'));
+  return p;
+}
+function buildShareURL(name, date, theme, secret, from, lock){
+  const base = location.origin + location.pathname;
+  const p = shareParams(name, date, theme, secret, from, lock);
   const plain = p.toString(), obj = {};
   p.forEach((v, k)=>{ obj[k] = v; });
   const packed = b64uEnc(JSON.stringify(obj));
   return base + '?' + (packed.length + 2 < plain.length ? 'z=' + packed : plain);
+}
+/* Personalised-preview link (/api/share decodes ?z= and serves OG tags with the
+   recipient's name, then redirects to the film). Used for WhatsApp shares. */
+function sharePageURL(name, date, theme, secret, from, lock){
+  const p = shareParams(name, date, theme, secret, from, lock);
+  const obj = {};
+  p.forEach((v, k)=>{ obj[k] = v; });
+  return location.origin + '/api/share?z=' + b64uEnc(JSON.stringify(obj));
 }
 
 function personalise(name, date){
@@ -213,16 +249,17 @@ function applyFilmText(){
   const d = I18N[lang];
   const fromVal = urlFrom || (document.getElementById('fromInput')?.value || '').trim();
   const set = (id, txt)=>{ const el = document.getElementById(id); if(el) el.textContent = txt; };
-  set('eyebrow',   d.eyebrow(userName));
+  const oT = occT();
+  set('eyebrow',   oT ? oT.eyebrow(userName) : d.eyebrow(userName));
   set('hint',      d.hint);
   set('kEyebrow',  d.kEyebrow);
   set('kSub',      d.kSub(userName));
   set('wEyebrow',  d.wEyebrow);
-  set('wHero',     d.wHero(userName));
+  set('wHero',     oT ? oT.hero(userName) : d.wHero(userName));
   set('wSub',      d.wSub(fromVal));
   set('replayLabel', d.replay);
-  set('wLine1',    d.line1);
-  set('wLine2',    d.line2);
+  set('wLine1',    oT ? oT.line1 : d.line1);
+  set('wLine2',    oT ? oT.line2 : d.line2);
   line1Chars = splitWord(document.getElementById('wLine1'));
   line2Chars = splitWord(document.getElementById('wLine2'));
   kChars = [...line1Chars, ...line2Chars];
@@ -289,6 +326,10 @@ function generateLink(){
   shareSong = /^https?:\/\//i.test(songRaw) ? songRaw : '';
   shareDob = isoDate(document.getElementById('dobInput')?.value || '');
   shareAlbum = cleanAlbum(document.getElementById('albumInput')?.value);
+  const waDigits = (document.getElementById('waInput')?.value || '').replace(/\D/g, '');
+  shareWa = waDigits.length >= 8 ? waDigits : '';
+  sharePics = (document.getElementById('picsInput')?.value || '').split(/\s+/)
+    .map(u => u.trim()).filter(u => /^https?:\/\//i.test(u)).slice(0, 3);
   const link   = buildShareURL(name, date, currentTheme, secret, (document.getElementById('fromInput')?.value || '').trim(), lockOn);
   // Update SECRETS for own preview
   shareSecret = secret;
@@ -302,6 +343,12 @@ function generateLink(){
   const previewCopy = document.getElementById('previewCopy');
 
   linkBox.textContent = link;
+  const qrWrap = document.getElementById('linkQRWrap');
+  const qrImg  = document.getElementById('linkQR');
+  if(qrWrap && qrImg){
+    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=6&data=' + encodeURIComponent(link);
+    qrWrap.hidden = false;
+  }
   preview.hidden = false;
   linkGenerated = true;
   histAdd(name, link);
@@ -316,7 +363,7 @@ function generateLink(){
   setupGo.textContent = 'ফিল্ম দেখো 🎬';
 
   previewWA.onclick = ()=>{
-    const msg = I18N[lang].share(name, link);
+    const msg = shareText(name, sharePageURL(name, date, currentTheme, secret, shareFrom, lockOn));
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
   };
   previewCopy.onclick = ()=>{
@@ -351,7 +398,7 @@ document.querySelectorAll('.lang-btn').forEach(btn=>{
   });
 });
 ['input','change'].forEach(ev=>{
-  [nameInput, bdayInput, document.getElementById('secretInput'), document.getElementById('fromInput'), document.getElementById('lockInput'), document.getElementById('songInput'), document.getElementById('dobInput'), document.getElementById('albumInput')].forEach(el=>{
+  [nameInput, bdayInput, document.getElementById('secretInput'), document.getElementById('fromInput'), document.getElementById('lockInput'), document.getElementById('songInput'), document.getElementById('dobInput'), document.getElementById('albumInput'), document.getElementById('waInput'), document.getElementById('picsInput')].forEach(el=>{
     el && el.addEventListener(ev, ()=>{
       if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো ✨'; }
     });
@@ -364,11 +411,20 @@ document.querySelectorAll('.theme-btn').forEach(btn=>{
 });
 /* --- film style chips + ready-made messages --------------- */
 function setupChanged(){ if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো ✨'; } }
-document.querySelectorAll('.style-btn').forEach(btn=>{
+document.querySelectorAll('#styleRow .style-btn').forEach(btn=>{
   btn.classList.toggle('active', btn.dataset.style === filmStyle);
   btn.addEventListener('click', ()=>{
     setFilmStyle(btn.dataset.style);
-    document.querySelectorAll('.style-btn').forEach(b=> b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#styleRow .style-btn').forEach(b=> b.classList.toggle('active', b === btn));
+    setupChanged();
+  });
+});
+/* occasion chips */
+document.querySelectorAll('#occRow .occ-btn').forEach(btn=>{
+  btn.classList.toggle('active', btn.dataset.occ === shareOcc);
+  btn.addEventListener('click', ()=>{
+    shareOcc = btn.dataset.occ || 'bd';
+    document.querySelectorAll('#occRow .occ-btn').forEach(b=> b.classList.toggle('active', b === btn));
     setupChanged();
   });
 });
@@ -441,7 +497,7 @@ function histRender(){
       b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b;
     };
     row.append(who,
-      mkBtn(' hist__b--wa', '💬', 'WhatsApp', ()=> window.open('https://wa.me/?text=' + encodeURIComponent(I18N[lang].share(it.name, histLink(it.qs))), '_blank')),
+      mkBtn(' hist__b--wa', '💬', 'WhatsApp', ()=> window.open('https://wa.me/?text=' + encodeURIComponent(shareText(it.name, histLink(it.qs))), '_blank')),
       mkBtn('', '🔗', 'Copy link', (e)=>{ const b = e.currentTarget; copyText(histLink(it.qs)).then(()=>{ b.textContent = '✅'; setTimeout(()=>{ b.textContent = '🔗'; }, 1500); }); }),
       mkBtn('', '✕', 'Delete', ()=>{ histSave(histLoad().filter(x => x.qs !== it.qs)); histRender(); }));
     list.append(row);
@@ -843,8 +899,8 @@ shareFab.addEventListener('click',()=>{
 shareClose.addEventListener('click',()=>{ sharePanel.hidden = true; });
 
 shareWA.addEventListener('click',()=>{
-  const link = buildShareURL(userName, bdayDate, currentTheme, shareSecret, shareFrom, shareLock);
-  const msg = I18N[lang].share(userName, link);
+  const link = sharePageURL(userName, bdayDate, currentTheme, shareSecret, shareFrom, shareLock);
+  const msg = shareText(userName, link);
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
 });
 
@@ -1704,9 +1760,9 @@ const hub = (() => {
   const canShare = typeof navigator.share === 'function';
   add('cake',  () => cakeBtn.click(), true, true);
   add('fun',   () => { const f = document.querySelector('.x-fab'); if (f) f.click(); }, true, true);
-  add('wa',    () => { window.open('https://wa.me/?text=' + encodeURIComponent(I18N[lang].share(userName, link())), '_blank'); });
+  add('wa',    () => { window.open('https://wa.me/?text=' + encodeURIComponent(shareText(userName, sharePageURL(userName, bdayDate, currentTheme, shareSecret, shareFrom, shareLock))), '_blank'); });
   add('copy',  () => { copyText(link()).then(() => toast(t().copied)); });
-  add('share', () => { navigator.share({ title: 'Happy Birthday', text: I18N[lang].share(userName, '').trim(), url: link() }).catch(() => {}); }, canShare);
+  add('share', () => { navigator.share({ title: 'Happy Birthday', text: shareText(userName, '').trim(), url: link() }).catch(() => {}); }, canShare);
   add('again', () => replay.click(), true, true);
 
   function label(){ items.forEach(({ key, b, cond, late }) => { b.textContent = t()[key]; b.hidden = cond === false || (late && !full); }); }
@@ -1800,6 +1856,9 @@ const extras = initExtras({
   getFrom:    () => shareFrom,
   getSong:    () => shareSong,
   getAlbum:   () => shareAlbum,
+  getWa:      () => shareWa,
+  getOcc:     () => shareOcc,
+  getPics:    () => sharePics,
   chime:      playChime,
   piano:      playPiano,
   confetti:   launchConfetti,

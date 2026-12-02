@@ -88,6 +88,11 @@ export function initExtras(ctx){
   const message = () => (ctx.getMessage() || '').trim();
   const fromWho = () => (ctx.getFrom() || '').trim();
   const song    = () => safeUrl((ctx.getSong() || '').trim());
+  const waNum   = () => (ctx.getWa ? String(ctx.getWa() || '').replace(/\D/g, '') : '');
+  const occCode = () => (ctx.getOcc ? String(ctx.getOcc() || 'bd') : 'bd');
+  const picUrls = () => (ctx.getPics ? (ctx.getPics() || []).map(u => safeUrl(String(u || '').trim())).filter(Boolean).slice(0, 3) : []);
+  const OCC_HERO = { bd:'শুভ জন্মদিন', an:'শুভ বার্ষিকী', eid:'ঈদ মোবারক', ny:'শুভ নববর্ষ', vl:'শুভ ভালোবাসা দিবস' };
+  const occHero = () => OCC_HERO[occCode()] || OCC_HERO.bd;
   // birth date: the dedicated field first, else the (older) single date field
   const birth   = () => parseDate(ctx.getDob ? ctx.getDob() : '') || parseDate(ctx.getDate());
 
@@ -801,6 +806,94 @@ export function initExtras(ctx){
   }
 
   /* ============================================================
+     🖼️ POSTER — a keepsake card (canvas) the viewer can download
+     ============================================================ */
+  function runPoster(host){
+    const wrap = el('div', 'xp-wrap');
+    const cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1350; cv.className = 'xp-canvas';
+    const g = cv.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, '#2E1B33'); grad.addColorStop(0.55, '#7b2d5b'); grad.addColorStop(1, '#FF2E7E');
+    g.fillStyle = grad; g.fillRect(0, 0, 1080, 1350);
+    g.textAlign = 'center';
+    // scattered hearts
+    const hearts = ['♥','✦','♥','✧','♥'];
+    const cols = ['rgba(255,255,255,0.20)','rgba(255,176,32,0.35)','rgba(255,255,255,0.12)'];
+    let seed = 7;
+    const rnd = ()=>{ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 46; i++){
+      g.font = `${24 + rnd() * 54}px sans-serif`;
+      g.fillStyle = cols[i % cols.length];
+      g.fillText(hearts[i % hearts.length], rnd() * 1080, rnd() * 1350);
+    }
+    g.fillStyle = '#FFB020';
+    g.font = '600 44px "Hind Siliguri", sans-serif';
+    g.fillText('✦ একটা ছোট্ট film ✦', 540, 210);
+    g.fillStyle = '#ffffff';
+    g.font = '700 118px "Baloo Da 2", "Hind Siliguri", sans-serif';
+    const hero = occHero();
+    g.fillText(hero, 540, 420);
+    g.font = '700 96px "Baloo Da 2", "Hind Siliguri", sans-serif';
+    g.fillStyle = '#FFD36A';
+    let nm = name();
+    if (g.measureText(nm).width > 940){ g.font = '700 68px "Baloo Da 2", "Hind Siliguri", sans-serif'; }
+    g.fillText(nm, 540, 580);
+    g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(290, 660); g.lineTo(790, 660); g.stroke();
+    const msg = message();
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.font = '42px "Hind Siliguri", sans-serif';
+    const words = (msg || 'আজকের দিনটা তোমার মতোই সুন্দর হোক! 💖').split(/\s+/);
+    const lines = []; let line = '';
+    words.forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 880 && line){ lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line);
+    lines.slice(0, 5).forEach((ln, i) => g.fillText(ln, 540, 770 + i * 62));
+    const from = fromWho();
+    if (from){
+      g.font = 'italic 44px "Hind Siliguri", sans-serif'; g.fillStyle = '#FFD36A';
+      g.fillText(`ভালোবাসায়, ${from} ♥`, 540, 1120);
+    }
+    g.font = '36px sans-serif'; g.fillStyle = 'rgba(255,255,255,0.75)';
+    g.fillText('🎂 shuvo-hbd.vercel.app', 540, 1260);
+    const dl = el('a', 'xp-dl', '⬇️ পোস্টারটা ডাউনলোড করো');
+    dl.href = cv.toDataURL('image/png');
+    dl.download = 'poster-' + nm.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/gi, '-').slice(0, 24) + '.png';
+    wrap.append(cv, dl);
+    host.append(wrap);
+    api.chime(659, 0.35); api.chime(880, 0.4, 0.12);
+  }
+
+  /* ============================================================
+     🎞️ SLIDESHOW — photo URLs the sender put in the link
+     ============================================================ */
+  function runSlideshow(host){
+    const urls = picUrls();
+    const wrap = el('div', 'xs-wrap');
+    const box = el('div', 'xs-box');
+    const cap = el('p', 'xs-cap', `🎞️ ${name()}-এর স্মৃতি`);
+    urls.forEach((u, i) => {
+      const im = document.createElement('img');
+      im.src = u; im.alt = ''; im.loading = i ? 'lazy' : 'eager';
+      if (i === 0) im.className = 'on';
+      im.addEventListener('error', () => { im.remove(); });
+      box.append(im);
+    });
+    wrap.append(box, cap);
+    host.append(wrap);
+    let idx = 0;
+    const timer = setInterval(() => {
+      const imgs = box.querySelectorAll('img');
+      if (imgs.length < 2) return;
+      imgs[idx % imgs.length].classList.remove('on');
+      idx++;
+      imgs[idx % imgs.length].classList.add('on');
+      api.chime(520 + (idx % 4) * 60, 0.15);
+    }, 3000);
+    return () => clearInterval(timer);
+  }
+
+  /* ============================================================
      MENU
      ============================================================ */
   function tiles(){
@@ -825,6 +918,10 @@ export function initExtras(ctx){
       { icon: '📳', label: 'ফোন ঝাঁকাও',    action: () => { closeAll(); enableShake(); } },
     ];
     if (photos.length) list.push({ icon: '📸', label: 'স্মৃতির পোলারয়েড', title: '📸 স্মৃতির পোলারয়েড', run: runPolaroids });
+    if (picUrls().length) list.push({ icon: '🎞️', label: 'ছবির স্লাইডশো', title: '🎞️ ছবির স্লাইডশো', run: runSlideshow });
+    list.push({ icon: '🖼️', label: 'স্মৃতি পোস্টার', title: '🖼️ স্মৃতি পোস্টার', run: runPoster });
+    const w = waNum();
+    if (w) list.push({ icon: '💬', label: 'ধন্যবাদ পাঠাও', href: 'https://wa.me/' + w + '?text=' + encodeURIComponent('ধন্যবাদ! 💖 Film-টা দেখে খুব ভালো লেগেছে 🎂✨') });
     const s = song();
     if (s) list.push({ icon: '🎵', label: 'এই গানটা তোমার জন্য', href: s });
     return list;
