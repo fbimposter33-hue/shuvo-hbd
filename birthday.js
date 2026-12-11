@@ -343,7 +343,7 @@ function generateLink(){
   personalise(name, date);
 
   // Change button to "Film দেখো"
-  setupGo.textContent = 'ফিল্ম দেখো 🎬';
+  setupGo.textContent = 'ফিল্ম দেখো';
 
   previewWA.onclick = ()=>{
     const msg = shareText(name, sharePageURL(name, date, currentTheme, secret, shareFrom, lockOn));
@@ -351,8 +351,8 @@ function generateLink(){
   };
   previewCopy.onclick = ()=>{
     copyText(link).then(()=>{
-      previewCopy.textContent = '✅ কপি!';
-      setTimeout(()=>{ previewCopy.textContent = 'কপি 🔗'; }, 2000);
+      previewCopy.textContent = 'কপি হয়েছে';
+      setTimeout(()=>{ previewCopy.textContent = 'কপি'; }, 2000);
     });
   };
 }
@@ -377,23 +377,23 @@ document.querySelectorAll('.lang-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     setLang(btn.dataset.lang);
     try{ localStorage.setItem('hbd-lang', lang); }catch(_){}
-    if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো ✨'; }
+    if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো'; }
   });
 });
 ['input','change'].forEach(ev=>{
   [nameInput, bdayInput, document.getElementById('secretInput'), document.getElementById('fromInput'), document.getElementById('lockInput'), document.getElementById('songInput'), document.getElementById('dobInput'), document.getElementById('albumInput'), document.getElementById('waInput'), document.getElementById('picsInput')].forEach(el=>{
     el && el.addEventListener(ev, ()=>{
-      if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো ✨'; }
+      if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো'; }
     });
   });
 });
 document.querySelectorAll('.theme-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
-    if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো ✨'; }
+    if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো'; }
   });
 });
 /* --- film style chips + ready-made messages --------------- */
-function setupChanged(){ if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো ✨'; } }
+function setupChanged(){ if(linkGenerated){ linkGenerated = false; setupGo.textContent = 'লিংক তৈরি করো'; } }
 document.querySelectorAll('#styleRow .style-btn').forEach(btn=>{
   btn.classList.toggle('active', btn.dataset.style === filmStyle);
   btn.addEventListener('click', ()=>{

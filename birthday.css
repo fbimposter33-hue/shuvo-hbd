@@ -968,7 +968,7 @@ html[data-lang="bn"] .wish__hero{
 }
 .setup__card{
   position:relative; width:min(92vw,420px);
-  padding:0 22px 26px; border-radius:30px; text-align:left;
+  padding:0 22px 26px; border-radius:18px; text-align:left;
   background:rgba(255,255,255,.78);
   backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
   border:1px solid rgba(255,255,255,.9);
@@ -1053,7 +1053,7 @@ html[data-lang="bn"] .wish__hero{
 
 /* main button */
 .setup__go{
-  margin-top:24px; width:100%; padding:15px 0; border:none; border-radius:16px;
+  margin-top:24px; width:100%; padding:15px 0; border:none; border-radius:14px;
   font-size:18px; font-weight:700; letter-spacing:0; color:#fff; cursor:pointer;
   background:linear-gradient(135deg,#f0628a,#c41f52);
   box-shadow:0 14px 28px -10px rgba(196,31,82,.65);
@@ -1120,7 +1120,7 @@ body.hub-on .cake-open, body.hub-on .x-fab{ display:none !important; }
 /* --- message templates + film style chips ------------------ */
 .tpl-row{ display:flex; flex-wrap:wrap; gap:8px; }
 .tpl-btn, .style-btn{
-  padding:9px 14px; border-radius:999px; cursor:pointer;
+  padding:9px 14px; border-radius:12px; cursor:pointer;
   font:600 14.5px/1 "Hind Siliguri",system-ui,sans-serif; color:#9a4560;
   background:rgba(255,248,244,.95); border:1.5px solid rgba(180,80,110,.25);
   -webkit-tap-highlight-color:transparent; transition:background .2s, color .2s, border-color .2s, transform .15s;
@@ -1154,3 +1154,14 @@ body.hub-on .cake-open, body.hub-on .x-fab{ display:none !important; }
 /* visitor number inside the credit pill */
 .dev-views{ margin-left:8px; color:#8a4a5a; font-weight:500; }
 .dev-views[hidden]{ display:none; }
+
+/* --- audit-fix: relation dots + setup footer ---------------- */
+.tpl-dot{ display:inline-block; width:9px; height:9px; border-radius:50%;
+  background:var(--c,#ec4899); margin-right:7px; vertical-align:1px; }
+.setup__foot{ margin-top:26px; padding-top:16px; border-top:1px solid rgba(180,80,110,.18);
+  font:400 13.5px/1.6 "Hind Siliguri",system-ui,sans-serif; color:#8a4a5a; }
+.setup__privacy summary{ cursor:pointer; font-weight:600; color:#9a4560; }
+.setup__privacy p{ margin:8px 0 0; }
+.setup__contact{ margin:10px 0 0; }
+.setup__contact a{ color:#c41f52; font-weight:600; text-decoration:none; }
+.setup__contact a:hover{ text-decoration:underline; }

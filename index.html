@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Happy Birthday ♥ — a little film</title>
+  <title>Happy Birthday ♥, a little film</title>
   <meta name="description" content="A cinematic birthday film in four acts: a beating heart you open with a tap, a rush of colour, a kinetic wish, and a tree that blooms into a heart of petals." />
   <meta name="theme-color" content="#f7e7dc" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="🎂 একটা বিশেষ Birthday Film তোমার জন্য" />
-  <meta property="og:description" content="একটা ধনুক টানো, হৃদয়ে তীর ছোড়ো — আর দেখো একটা গাছ ফুলে ফুলে ভরে ওঠে। 🌸" />
+  <meta property="og:title" content="একটা বিশেষ Birthday Film তোমার জন্য" />
+  <meta property="og:description" content="একটা ধনুক টানো, হৃদয়ে তীর ছোড়ো, আর দেখো একটা গাছ ফুলে ফুলে ভরে ওঠে।" />
   <meta property="og:image" content="https://shuvotrading35-a11y.github.io/HBD-Web/preview.jpg" />
   <meta property="og:image:width" content="1080" />
   <meta property="og:image:height" content="1920" />
@@ -49,101 +49,109 @@
     </div>
     <div class="setup__card">
       <div class="setup__head">
-        <div class="setup__badge" aria-hidden="true">🎁</div>
+        <div class="setup__badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#c41f52" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M12 8v13"/><path d="M12 8s-4.5.2-4.5-2.6C7.5 3.4 10 2.6 11 4c.8 1.1 1 4 1 4Z"/><path d="M12 8s4.5.2 4.5-2.6C16.5 3.4 14 2.6 13 4c-.8 1.1-1 4-1 4Z"/></svg></div>
         <h1 class="setup__title">জন্মদিনের উপহার বানাও</h1>
         <p class="setup__subtitle">নাম আর বার্তা লেখো, একটা সুন্দর লিংক তৈরি হয়ে যাবে</p>
       </div>
 
-      <p class="setup__label">🌐 ফিল্মের ভাষা</p>
+      <p class="setup__label">ফিল্মের ভাষা</p>
       <div class="lang-row" id="langRow">
         <button class="lang-btn active" type="button" data-lang="bn">বাংলা</button>
         <button class="lang-btn" type="button" data-lang="en">English</button>
       </div>
 
-      <p class="setup__label" style="margin-top:18px">🎂 কার জন্য এই উপহার?</p>
+      <p class="setup__label" style="margin-top:18px">কার জন্য এই উপহার?</p>
       <input class="setup__input" id="nameInput" type="text" placeholder="নাম লেখো…" maxlength="30" autocomplete="off" />
 
-      <p class="setup__label" style="margin-top:18px">✨ রেডিমেড বার্তা <span class="setup__opt">— বেছে নিলে নিচে বসে যাবে</span></p>
+      <p class="setup__label" style="margin-top:18px">রেডিমেড বার্তা <span class="setup__opt">(বেছে নিলে নিচে বসে যাবে)</span></p>
       <div class="tpl-row" id="tplRow">
-        <button class="tpl-btn" type="button" data-tpl="friend">💙 বন্ধু</button>
-        <button class="tpl-btn" type="button" data-tpl="love">💗 প্রিয়জন</button>
-        <button class="tpl-btn" type="button" data-tpl="mom">💛 মা</button>
-        <button class="tpl-btn" type="button" data-tpl="dad">🧡 বাবা</button>
-        <button class="tpl-btn" type="button" data-tpl="sibling">🧸 ভাই-বোন</button>
-        <button class="tpl-btn" type="button" data-tpl="spouse">💍 স্বামী-স্ত্রী</button>
+        <button class="tpl-btn" type="button" data-tpl="friend"><span class="tpl-dot" style="--c:#3b82f6"></span>বন্ধু</button>
+        <button class="tpl-btn" type="button" data-tpl="love"><span class="tpl-dot" style="--c:#ec4899"></span>প্রিয়জন</button>
+        <button class="tpl-btn" type="button" data-tpl="mom"><span class="tpl-dot" style="--c:#eab308"></span>মা</button>
+        <button class="tpl-btn" type="button" data-tpl="dad"><span class="tpl-dot" style="--c:#f97316"></span>বাবা</button>
+        <button class="tpl-btn" type="button" data-tpl="sibling"><span class="tpl-dot" style="--c:#b07a4f"></span>ভাই-বোন</button>
+        <button class="tpl-btn" type="button" data-tpl="spouse"><span class="tpl-dot" style="--c:#d4a017"></span>স্বামী-স্ত্রী</button>
       </div>
 
-      <p class="setup__label" style="margin-top:18px">💌 গোপন বার্তা (গাছে ট্যাপ করলে দেখাবে)</p>
+      <p class="setup__label" style="margin-top:18px">গোপন বার্তা (গাছে ট্যাপ করলে দেখাবে)</p>
       <textarea class="setup__input setup__textarea" id="secretInput" placeholder="তোমার জন্য একটা বিশেষ বার্তা বা চিঠি লেখো…" maxlength="500" rows="4"></textarea>
       <div class="setup__count" id="msgCount">0/500</div>
 
-      <p class="setup__label" style="margin-top:18px">✍️ কার পক্ষ থেকে? (ঐচ্ছিক)</p>
+      <p class="setup__label" style="margin-top:18px">কার পক্ষ থেকে? (ঐচ্ছিক)</p>
       <input class="setup__input" id="fromInput" type="text" placeholder="তোমার নাম…" maxlength="30" autocomplete="off" />
 
-      <p class="setup__label" style="margin-top:18px">📱 তোমার WhatsApp নম্বর <span class="setup__opt">— ঐচ্ছিক</span></p>
+      <p class="setup__label" style="margin-top:18px">তোমার WhatsApp নম্বর <span class="setup__opt">(ঐচ্ছিক)</span></p>
       <input class="setup__input" id="waInput" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20" autocomplete="off" />
       <p class="setup__hint">দিলে film শেষে সে তোমাকে WhatsApp-এ ধন্যবাদ পাঠাতে পারবে</p>
 
-      <p class="setup__label" style="margin-top:18px">🎵 গানের লিংক (ঐচ্ছিক)</p>
+      <p class="setup__label" style="margin-top:18px">গানের লিংক (ঐচ্ছিক)</p>
       <input class="setup__input" id="songInput" type="url" inputmode="url" placeholder="YouTube বা Spotify লিংক…" autocomplete="off" />
 
-      <p class="setup__label" style="margin-top:18px">📸 ছবির অ্যালবাম <span class="setup__opt">— ঐচ্ছিক</span></p>
+      <p class="setup__label" style="margin-top:18px">ছবির অ্যালবাম <span class="setup__opt">(ঐচ্ছিক)</span></p>
       <input class="setup__input" id="albumInput" type="text" placeholder="যেমন: rima" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" />
       <p class="setup__hint">public/photos/অ্যালবাম-নাম/ ফোল্ডারে ছবি রাখলে "স্মৃতির পোলারয়েড" চালু হবে। ফাঁকা রাখলে public/photos/ ফোল্ডার ধরবে</p>
 
-      <p class="setup__label" style="margin-top:18px">🖼️ ছবির লিংক <span class="setup__opt">— ঐচ্ছিক, সর্বোচ্চ ৩টা</span></p>
+      <p class="setup__label" style="margin-top:18px">ছবির লিংক <span class="setup__opt">(ঐচ্ছিক, সর্বোচ্চ ৩টা)</span></p>
       <textarea class="setup__input setup__textarea" id="picsInput" placeholder="প্রতি লাইনে একটা ছবির direct লিংক…" rows="3"></textarea>
-      <p class="setup__hint">ছবি আগে কোনো image host-এ (যেমন postimages.org) আপলোড করে direct লিংক বসাও — দিলে film শেষে "ছবির স্লাইডশো" চমক চালু হবে</p>
+      <p class="setup__hint">ছবি আগে কোনো image host-এ (যেমন postimages.org) আপলোড করে direct লিংক বসাও। দিলে film শেষে "ছবির স্লাইডশো" চমক চালু হবে</p>
 
-      <p class="setup__label" style="margin-top:18px">🎉 জন্মদিন কবে?</p>
+      <p class="setup__label" style="margin-top:18px">জন্মদিন কবে?</p>
       <input class="setup__input" id="bdayInput" type="date" />
       <label class="setup__check">
         <input type="checkbox" id="lockInput" />
-        <span class="setup__checkText">🔒 ওই তারিখের আগে খুলবে না<small>তারিখ আগামীর হলে কাজ করবে</small></span>
+        <span class="setup__checkText">ওই তারিখের আগে খুলবে না<small>তারিখ আগামীর হলে কাজ করবে</small></span>
       </label>
 
-      <p class="setup__label" style="margin-top:18px">🎂 জন্মতারিখ (সালসহ) <span class="setup__opt">— ঐচ্ছিক</span></p>
+      <p class="setup__label" style="margin-top:18px">জন্মতারিখ (সালসহ) <span class="setup__opt">(ঐচ্ছিক)</span></p>
       <input class="setup__input" id="dobInput" type="date" />
       <p class="setup__hint">দিলে "তুমি এতদিন" আর জন্মফুল-পাথর কাজ করবে</p>
 
-      <p class="setup__label" style="margin-top:18px">🎬 ফিল্মের স্টাইল</p>
+      <p class="setup__label" style="margin-top:18px">ফিল্মের স্টাইল</p>
       <div class="style-row" id="styleRow">
-        <button class="style-btn active" type="button" data-style="hearts">💗 হৃদয়</button>
-        <button class="style-btn" type="button" data-style="stars">⭐ তারা</button>
-        <button class="style-btn" type="button" data-style="flowers">🌸 ফুল</button>
+        <button class="style-btn active" type="button" data-style="hearts">হৃদয়</button>
+        <button class="style-btn" type="button" data-style="stars">তারা</button>
+        <button class="style-btn" type="button" data-style="flowers">ফুল</button>
       </div>
 
-      <p class="setup__label" style="margin-top:18px">🎨 থিম বেছে নাও</p>
+      <p class="setup__label" style="margin-top:18px">থিম বেছে নাও</p>
       <div class="theme-row" id="themeRow">
-        <button class="theme-btn active" data-theme="pink"  title="Pink">🌸</button>
-        <button class="theme-btn"        data-theme="blue"  title="Blue">💙</button>
-        <button class="theme-btn"        data-theme="purple" title="Purple">💜</button>
-        <button class="theme-btn"        data-theme="gold"  title="Gold">✨</button>
-        <button class="theme-btn"        data-theme="green" title="Green">🍃</button>
-        <button class="theme-btn"        data-theme="night" title="Night">🌙</button>
-        <button class="theme-btn"        data-theme="auto"  title="Auto (day / night)">🌗</button>
+        <button class="theme-btn active" data-theme="pink" aria-label="Pink theme"  title="Pink"></button>
+        <button class="theme-btn"        data-theme="blue" aria-label="Blue theme"  title="Blue"></button>
+        <button class="theme-btn"        data-theme="purple" aria-label="Purple theme" title="Purple"></button>
+        <button class="theme-btn"        data-theme="gold" aria-label="Gold theme"  title="Gold"></button>
+        <button class="theme-btn"        data-theme="green" aria-label="Green theme" title="Green"></button>
+        <button class="theme-btn"        data-theme="night" aria-label="Night theme" title="Night"></button>
+        <button class="theme-btn"        data-theme="auto" aria-label="Auto (day / night) theme"  title="Auto (day / night)"></button>
       </div>
 
       <div class="link-preview" id="linkPreview" hidden>
-        <p class="setup__label" style="margin-top:16px;margin-bottom:6px">🔗 শেয়ার লিংক</p>
+        <p class="setup__label" style="margin-top:16px;margin-bottom:6px">শেয়ার লিংক</p>
         <div class="link-box" id="linkBox"></div>
         <div class="link-qr" id="linkQRWrap" hidden>
           <img id="linkQR" alt="QR code" width="150" height="150" loading="lazy" />
-          <p class="setup__hint">📷 QR স্ক্যান করলেও film খুলবে</p>
+          <p class="setup__hint">QR স্ক্যান করলেও film খুলবে</p>
         </div>
         <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="share-btn share-btn--wa"   id="previewWA"   style="flex:1;font-size:14px;padding:9px 0">WhatsApp 💬</button>
-          <button class="share-btn share-btn--copy" id="previewCopy" style="flex:1;font-size:14px;padding:9px 0">কপি 🔗</button>
+          <button class="share-btn share-btn--wa"   id="previewWA"   style="flex:1;font-size:14px;padding:9px 0">WhatsApp</button>
+          <button class="share-btn share-btn--copy" id="previewCopy" style="flex:1;font-size:14px;padding:9px 0">কপি</button>
         </div>
       </div>
-      <button class="setup__go" id="setupGo">লিংক তৈরি করো ✨</button>
+      <button class="setup__go" id="setupGo">লিংক তৈরি করো</button>
       <div class="hist" id="hist" hidden>
-        <p class="setup__label" style="margin-top:22px">🕘 আগের লিংক</p>
+        <p class="setup__label" style="margin-top:22px">আগের লিংক</p>
         <div class="hist__list" id="histList"></div>
       </div>
-      <button class="setup__clear" id="draftClear" type="button" hidden>🗑 লেখাগুলো মুছে নতুন করে শুরু</button>
+      <button class="setup__clear" id="draftClear" type="button" hidden>লেখাগুলো মুছে নতুন করে শুরু</button>
 
-      <button class="install-btn" id="installBtn" type="button" hidden>📲 হোম স্ক্রিনে যোগ করো</button>
+      <button class="install-btn" id="installBtn" type="button" hidden>হোম স্ক্রিনে যোগ করো</button>
+      <footer class="setup__foot">
+        <details class="setup__privacy">
+          <summary>গোপনীয়তা (Privacy)</summary>
+          <p>তুমি যা লেখো (নাম, বার্তা, তারিখ) সেটা শুধু তৈরি হওয়া লিংকের ভেতরেই থাকে, কোনো সার্ভারে জমা হয় না। খসড়া আর আগের লিংক তোমার নিজের ব্রাউজারেই সেভ থাকে। শুধু কতজন সাইটটা খুলল, সেই সংখ্যাটা গোনা হয়, নাম বা বার্তা কখনো পাঠানো হয় না।</p>
+          <p lang="en">Everything you type lives inside the link itself, nothing is stored on a server. Drafts and past links stay in your own browser. Only anonymous visit counts are recorded, never names or messages.</p>
+        </details>
+        <p class="setup__contact">যোগাযোগ: <a href="https://t.me/shuvon1ss" target="_blank" rel="noopener">Telegram @shuvon1ss</a></p>
+      </footer>
     </div>
   </div>
 
@@ -240,7 +248,7 @@
       <p class="dev-role" id="devRole">Developer</p>
       <div class="dev-bubble" id="devBubble"></div>
       <div class="dev-links" id="devLinks"></div>
-      <button class="install-btn" id="devInstall" type="button" hidden>📲 হোম স্ক্রিনে যোগ করো</button>
+      <button class="install-btn" id="devInstall" type="button" hidden>হোম স্ক্রিনে যোগ করো</button>
     </div>
   </div>
 
