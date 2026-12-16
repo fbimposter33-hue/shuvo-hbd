@@ -147,3 +147,27 @@
   .setup__label::after{content:"";position:absolute;left:0;bottom:0;width:46px;height:5px;
     border-radius:3px;background:#e8527a}
 }
+
+/* ---------- Round 3: desktop setup layout (setup surface only) ----------
+   Phone keeps the single 420px column. On desktop the card widens and
+   labels sit in a left column with their controls on the right, so the
+   form uses the screen instead of floating as a phone column. */
+@media (min-width:1024px){
+  .setup{padding-top:52px}
+  .setup__card{
+    width:min(94vw,920px);padding:0 44px 36px;
+    display:grid;grid-template-columns:290px 1fr;column-gap:38px;align-items:start;
+  }
+  .setup__head,.setup .link-preview,.setup__go,.setup .hist,
+  .setup__clear,.setup .install-btn,.setup__foot{grid-column:1/-1}
+  .setup__title{font-size:38px}
+  .setup__subtitle{font-size:15.5px}
+  .setup__label{grid-column:1;margin-top:24px!important;padding-top:13px}
+  .setup .lang-row,.setup .tpl-row,.setup .style-row,.setup .theme-row,
+  .setup__input{grid-column:2;margin-top:24px}
+  .setup__count,.setup__hint,.setup__check{grid-column:2}
+  .setup .theme-row{justify-content:flex-start;gap:12px;padding-left:0}
+  .setup .theme-btn{flex:none;width:54px;max-width:54px}
+  .setup__go{max-width:540px;margin-left:auto;margin-right:auto}
+  .setup__foot{text-align:center}
+}
