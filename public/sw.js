@@ -1,5 +1,5 @@
 /* Tiny service worker: network-first (always fresh), cache as offline fallback. */
-const CACHE = 'hbd-v1';
+const CACHE = 'hbd-v2';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
