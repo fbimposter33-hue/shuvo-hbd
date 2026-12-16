@@ -93,4 +93,44 @@
       }
     }).observe(preview, { attributes: true, attributeFilter: ['hidden'] });
   }
+
+  /* ---- Round 4 transitions (setup only; viewer mode already returned) ---- */
+  if (!reduce) {
+    /* 4 Tab pill glide on lang + film-style rows */
+    ['langRow', 'styleRow'].forEach(function (id) {
+      var row = document.getElementById(id); if (!row) return;
+      row.classList.add('sa4-pillrow');
+      var pill = document.createElement('span'); pill.className = 'sa4-pill'; pill.setAttribute('aria-hidden', 'true');
+      row.insertBefore(pill, row.firstChild);
+      var place = function () {
+        var a = row.querySelector('button.active'); if (!a) return;
+        pill.style.width = a.offsetWidth + 'px'; pill.style.height = a.offsetHeight + 'px';
+        pill.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
+        pill.style.opacity = '1'; row.classList.add('sa4-on');
+      };
+      requestAnimationFrame(place);
+      row.addEventListener('click', function () { requestAnimationFrame(place); setTimeout(place, 60); });
+      window.addEventListener('resize', place);
+    });
+    /* 6+3 setupGo: progress fill on click; magnetic lean on desktop */
+    if (go) {
+      go.addEventListener('click', function () {
+        go.classList.add('sa4-progress');
+        setTimeout(function () { go.classList.remove('sa4-progress'); }, 1000);
+      });
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        go.classList.add('sa4-magnetic');
+        go.addEventListener('mousemove', function (e) {
+          var r = go.getBoundingClientRect();
+          go.classList.add('sa4-mag-on');
+          go.style.setProperty('--mx', ((e.clientX - r.left - r.width / 2) / r.width * 8) + 'px');
+          go.style.setProperty('--my', ((e.clientY - r.top - r.height / 2) / r.height * 5) + 'px');
+        });
+        go.addEventListener('mouseleave', function () {
+          go.classList.remove('sa4-mag-on');
+          go.style.setProperty('--mx', '0px'); go.style.setProperty('--my', '0px');
+        });
+      }
+    }
+  }
 })();
