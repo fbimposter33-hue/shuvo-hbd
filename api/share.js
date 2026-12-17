@@ -32,7 +32,7 @@ const TITLES = {
 };
 
 export default function handler(req, res) {
-  const host = req.headers.host || 'shuvo-hbd.vercel.app';
+  const host = req.headers.host || 'hbd.satools.xyz';
   const origin = 'https://' + host;
   try {
     const url = new URL(req.url, origin);
